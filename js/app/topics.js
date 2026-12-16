@@ -1,38 +1,13 @@
-/* Topic grid, the lab header (pause / speed), the notes panel under the lab, and deep links. */
+/* Opening a topic, stepping through topics, the lab header (pause / speed) and deep links. */
 (function (S) {
-  var A = S.app, $ = A.$, el = A.el, toast = A.toast;
-
-  A.renderTopics = function () {
-    var q = $("search").value.trim().toLowerCase(), lvl = $("level").value;
-    var list = A.ALL.filter(function (t) {
-      var hit = !q || (t.title + " " + t.area + " " + t.desc + " " + t.tags.join(" ")).toLowerCase().indexOf(q) !== -1;
-      return hit && (!lvl || t.level === lvl);
-    });
-    var grid = $("topicGrid"); grid.innerHTML = "";
-    list.forEach(function (t) {
-      var card = el("article", "card topic" + (A.currentTopic === t.id ? " active" : ""));
-      card.dataset.id = t.id; card.tabIndex = 0; card.setAttribute("role", "button");
-      card.appendChild(el("div", "area", t.area));
-      card.appendChild(el("h3", null, t.title));
-      card.appendChild(el("p", null, t.desc));
-      card.appendChild(el("span", "tag " + t.level.toLowerCase(), t.level));
-      card.appendChild(el("span", "tag", t.min + " min"));
-      card.appendChild(el("span", "tag", S.sims[t.key] ? "live sim" : "approximate"));
-      if (A.notes[t.id]) card.appendChild(el("span", "tag notes", "has note"));
-      card.addEventListener("click", function () { A.openTopic(t); });
-      card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); A.openTopic(t); } });
-      grid.appendChild(card);
-    });
-    $("topicEmpty").hidden = list.length > 0;
-  };
+  var A = S.app, $ = A.$, toast = A.toast;
 
   A.openTopic = function (t, noScroll) {
     A.currentTopic = t.id;
     S.lab.mount(t.key);
     $("simArea").textContent = t.area + " · " + t.level + " · " + t.min + " min";
-    [].forEach.call(document.querySelectorAll(".topic"), function (c) { c.classList.toggle("active", c.dataset.id === t.id); });
     if (A.markNav) A.markNav();
-    A.renderTopicNotes();
+    A.syncEditor();
     try { history.replaceState(null, "", "#topic=" + t.id); } catch (e) { /* sandboxed frame */ }
     if (!noScroll) $("simulator").scrollIntoView({ behavior: "smooth" });
   };
@@ -58,8 +33,6 @@
     });
   });
 
-  $("search").addEventListener("input", A.renderTopics);
-  $("level").addEventListener("change", A.renderTopics);
 
   A.fromHash = function () {
     var m = location.hash.match(/topic=([\w-]+)/);

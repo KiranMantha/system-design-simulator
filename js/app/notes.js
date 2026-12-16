@@ -17,11 +17,6 @@
   }
   function loadNotes() { try { return normalize(JSON.parse(localStorage.getItem(NOTES_KEY))); } catch (e) { return {}; } }
   A.notes = loadNotes();
-  A.noteList = function () {
-    return Object.keys(A.notes).map(function (t) { return { topic: t, body: A.notes[t].body, updated: A.notes[t].updated }; })
-      .sort(function (a, b) { return b.updated.localeCompare(a.updated); });
-  };
-
   // localStorage is the working copy; every change is also pushed to /api/notes (Vercel Blob).
   function persist() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(A.notes)); }
@@ -45,15 +40,6 @@
     }).catch(function () { /* offline or no API: start empty */ });
   }
 
-  function topicOptions() { return [{ id: "general", title: "General" }].concat(A.ALL.map(function (t) { return { id: t.id, title: t.title }; })); }
-  function fillSelects() {
-    var filter = $("noteFilter"), prev = filter.value;
-    filter.innerHTML = "";
-    filter.appendChild(new Option("All topics (" + Object.keys(A.notes).length + ")", ""));
-    topicOptions().forEach(function (t) { if (A.notes[t.id]) filter.appendChild(new Option(t.title, t.id)); });
-    filter.value = prev;
-  }
-
   // Body text with ``` fenced code blocks and "## " headings. Built with textContent only, so note text can never inject HTML.
   function renderBody(text) {
     var box = el("div", "note-body"), lines = text.split("\n"), buf = [], code = null;
@@ -70,52 +56,27 @@
     flush(); return box;
   }
 
-  A.renderNotes = function () {
-    var f = $("noteFilter").value, q = $("noteSearch").value.trim().toLowerCase();
-    var list = A.noteList().filter(function (n) { return (!f || n.topic === f) && (!q || n.body.toLowerCase().indexOf(q) !== -1); });
-    var grid = $("noteList"); grid.innerHTML = "";
-    list.forEach(function (n) {
-      var card = el("article", "card note-card");
-      card.appendChild(el("span", "tag notes", A.topicName(n.topic)));
-      card.appendChild(renderBody(n.body));
-      card.appendChild(el("div", "meta", "Updated " + new Date(n.updated).toLocaleString()));
-      var row = el("div", "row"), edit = el("button", "btn", "Edit"), del = el("button", "btn danger", "Delete");
-      edit.addEventListener("click", function () { editTopicNote(n.topic); });
-      del.addEventListener("click", function () {
-        if (del.dataset.armed) { deleteNote(n.topic); return; }
-        del.dataset.armed = "1"; del.textContent = "Click again to delete";
-        setTimeout(function () { delete del.dataset.armed; del.textContent = "Delete"; }, 3000);
-      });
-      row.appendChild(edit); row.appendChild(del); card.appendChild(row); grid.appendChild(card);
-    });
-    $("noteEmpty").hidden = list.length > 0;
-    $("noteEmpty").textContent = Object.keys(A.notes).length ? "No notes match this filter." : "No notes yet. Open a topic and write one under the lab.";
-  };
+  A.refreshAll = function () { A.syncEditor(true); };
 
-  A.refreshAll = function () { fillSelects(); A.renderNotes(); A.renderTopics(); A.syncEditor(true); };
-
-  // The form is always visible and always shows the note of the topic open in the URL (or an empty one).
-  var shown = null, forced = null, lastCurrent = null;
-  function formTopic() { return forced || A.currentTopic || "general"; }
+  // Under the lab the note of the topic open in the URL is shown as a preview; Edit swaps it for the textarea.
+  var shown = null;
+  function formTopic() { return A.currentTopic; }
+  function setEditing(on) { $("edView").hidden = on; $("edForm").hidden = !on; if (on) $("edBody").focus(); }
   A.syncEditor = function (reload) {
-    if (A.currentTopic !== lastCurrent) { lastCurrent = A.currentTopic; forced = null; }
     var t = formTopic(), n = A.notes[t];
-    if (reload || t !== shown) { shown = t; $("edBody").value = n ? n.body : ""; }
-    $("edTopicLabel").textContent = A.topicName(t);
-    $("editorHeading").textContent = n ? "Edit note" : "New note";
-    $("deleteNote").hidden = !n;
+    if (!reload && t === shown) return;
+    shown = t; $("edBody").value = n ? n.body : "";
+    var pv = $("edPreview"); pv.innerHTML = "";
+    pv.appendChild(n ? renderBody(n.body) : el("p", "note", "No note for this topic yet."));
+    $("editNote").textContent = n ? "Edit" : "Add note";
+    $("deleteNote").hidden = !n; setEditing(false);                                                // a new topic or a saved change goes back to the preview
   };
-  A.renderTopicNotes = function () { A.syncEditor(); };
-  function editTopicNote(topic) {                                                                 // from a card in My notes: jump to that topic's form
-    var t = A.byId(topic);
-    if (t) A.openTopic(t, true); else { forced = topic; }
-    A.syncEditor(true); $("editor").scrollIntoView({ behavior: "smooth", block: "center" }); $("edBody").focus();
-  }
   function deleteNote(topic) {
     delete A.notes[topic];
     if (persist()) { A.refreshAll(); toast("Note deleted."); }
   }
 
+  $("editNote").addEventListener("click", function () { setEditing(true); });
   $("cancelNote").addEventListener("click", function () { A.syncEditor(true); });                  // drop unsaved edits, show the saved note again
   $("deleteNote").addEventListener("click", function () { deleteNote(formTopic()); });
   $("saveNote").addEventListener("click", function () {
@@ -124,8 +85,6 @@
     A.notes[formTopic()] = { body: body, updated: new Date().toISOString() };         // update this topic's note in place
     if (persist()) { toast("Saved."); A.refreshAll(); }
   });
-  $("noteFilter").addEventListener("change", A.renderNotes);
-  $("noteSearch").addEventListener("input", A.renderNotes);
 
   setTimeout(pull, 0);   // after the rest of the app has loaded
 

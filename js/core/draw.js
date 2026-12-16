@@ -16,8 +16,6 @@
     fit();
     return g;
   };
-  // The reference site offers a 3D view; this port is 2D only, so these are no-ops.
-  K.viewbar = function () { return { on: false, set: function () {} }; };
 
   K.rrect = function (ctx, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -119,18 +117,6 @@
     ctx.restore();
   };
 
-  // Guess an icon from the node's name, then draw it.
-  var GUESS = [[/load balancer|^lb/i, "lb"], [/redis|cache|memcache/i, "cache"], [/kafka|queue|broker|topic|stream|log/i, "queue"],
-    [/database|db|postgres|mysql|primary|replica|shard|ledger|store|disk|table|index/i, "db"], [/cdn|edge|resolver|root|\.com|ns|dns|internet/i, "cdn"],
-    [/browser|client|user|phone|app$|customer|driver|rider/i, "users"], [/gateway|api|router|proxy|nginx/i, "api"], [/region|zone|data ?cent/i, "region"],
-    [/server|service|worker|node|web|backend|instance|pod|container|host|consumer|producer|monitor|leader|follower/i, "server"]];
-  K.guessType = function (name) { for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(name)) return GUESS[i][1]; return "server"; };
-  K.nodeNamed = function (ctx, r, label, sub, o) {
-    o = o || {};
-    var bad = o.stroke === C.bad, warn = o.stroke === C.signal;
-    K.node(ctx, r, { type: o.type || K.guessType(label), label: label, sub: sub, state: bad ? "bad" : warn ? "warn" : "ok",
-      tint: !bad && !warn && o.stroke && o.stroke !== C.wire ? o.stroke : null, alpha: o.alpha, dashed: o.dash, subColor: o.subColor });
-  };
 
   // A connector between two points; `flow` (0..1) sets thickness and dash speed.
   K.edge = function (ctx, a, b, o) {
@@ -146,15 +132,6 @@
     ctx.stroke(); ctx.restore();
   };
 
-  // Quadratic curve sampled into points; bend=0 gives a straight segment.
-  K.curve = function (a, b, bend, n) {
-    if (!bend) return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }];
-    n = n || 20;
-    var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-    var cx = (a.x + b.x) / 2 - dy / d * bend * d, cy = (a.y + b.y) / 2 + dx / d * bend * d, pts = [];
-    for (var i = 0; i <= n; i++) { var t = i / n, u = 1 - t; pts.push({ x: u * u * a.x + 2 * u * t * cx + t * t * b.x, y: u * u * a.y + 2 * u * t * cy + t * t * b.y }); }
-    return pts;
-  };
   // Position at fraction t (0..1) along a polyline.
   K.pathAt = function (pts, t) {
     var total = 0, segs = [], i;
@@ -175,9 +152,6 @@
   // A request particle: soft halo plus a solid core.
   K.glow = function (ctx, p, r, col, a) { a = a == null ? 1 : a; ctx.globalAlpha = a * 0.2; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); K.dot(ctx, p, r, col, a); };
   K.ring = function (ctx, p, t, col, r) { r = r || 5; ctx.save(); ctx.globalAlpha = K.clamp(1 - t, 0, 1) * 0.9; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r + t * 14, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); };
-  K.trail = function (ctx, pts, t, len, col, r) {
-    for (var i = 1; i <= 6; i++) { var u = t - len * i / 6; if (u < 0) break; K.dot(ctx, K.pathAt(pts, u), r * (1 - i / 8), col, 0.4 * (1 - i / 7)); }
-  };
   K.xmark = function (ctx, p, t, col) {
     ctx.save(); ctx.globalAlpha = K.clamp(1 - t, 0, 1); ctx.strokeStyle = col; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(p.x, p.y, 4 + t * 10, 0, Math.PI * 2); ctx.stroke();
@@ -185,12 +159,6 @@
   };
   K.text = function (ctx, x, y, str, col, size, align) {
     ctx.save(); ctx.font = "600 " + (size || 11) + "px " + K.FONT; ctx.fillStyle = col || C.ink; ctx.textAlign = align || "center"; ctx.textBaseline = "middle"; ctx.fillText(str, x, y); ctx.restore();
-  };
-  K.caption = function (ctx, str, col, line) {
-    ctx.save(); ctx.font = "600 11px " + K.FONT; ctx.fillStyle = col || C.muted; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(str, 12, 14 + (line || 0) * 16); ctx.restore();
-  };
-  K.box3 = function (ctx, x, y, w, h, col, a) { /* flat stand-in for the reference site's 3D block */
-    ctx.save(); if (a != null) ctx.globalAlpha = a; K.rrect(ctx, x - w / 2, y - w / 2, w, w, 3); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.stroke(); ctx.restore();
   };
 
   // Rolling line chart. cfg: {lines:[{key,col}], bars:{key,col}, min, fmt, ref, refLabel}

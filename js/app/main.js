@@ -3,7 +3,7 @@
   var A = S.app, $ = A.$;
   document.addEventListener("keydown", function (e) {
     var tag = (e.target && e.target.tagName) || "";
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("search").focus(); $("topics").scrollIntoView({ behavior: "smooth" }); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("navSearch").focus(); return; }
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.key === "[") A.step(-1);
     else if (e.key === "]") A.step(1);

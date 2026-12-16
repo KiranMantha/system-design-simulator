@@ -11,7 +11,7 @@
 
   function build() {
     var nav = document.createElement("aside"); nav.className = "sidenav"; nav.setAttribute("aria-label", "All topics");
-    nav.innerHTML = '<input type="search" id="navSearch" placeholder="Filter topics" aria-label="Filter topics"><div id="navList"></div>';
+    nav.innerHTML = '<input type="search" id="navSearch" placeholder="Find topic" aria-label="Find topic"><div id="navList"></div>';
     document.body.appendChild(nav); document.body.classList.add("has-nav");
     var list = nav.querySelector("#navList");
     S.CATS.forEach(function (c) {
@@ -21,7 +21,7 @@
       d.innerHTML = "<summary>" + c.title + " <span>" + items.length + "</span></summary>";
       items.forEach(function (t) {
         var a = document.createElement("a"); a.href = "#topic=" + t.id; a.dataset.id = t.id; a.dataset.q = (t.title + " " + t.fullTitle + " " + t.tags.join(" ")).toLowerCase();
-        a.innerHTML = "<span>" + t.title + "</span>" + (S.sims[t.key] ? "" : "<small>approx</small>");
+        a.innerHTML = "<span>" + t.title + "</span>";
         a.addEventListener("click", function (e) { e.preventDefault(); A.openTopic(t); document.body.classList.remove("nav-open"); });
         d.appendChild(a);
       });
@@ -35,7 +35,7 @@
       });
       var none = list.querySelector(".none"); if (!any && !none) { none = document.createElement("p"); none.className = "none"; none.textContent = "No topics match."; list.appendChild(none); } else if (any && none) none.remove();
     });
-    var btn = document.createElement("button"); btn.className = "btn sm navtoggle"; btn.textContent = "☰ Topics"; btn.setAttribute("aria-label", "Show all topics");
+    var btn = document.createElement("button"); btn.className = "btn navtoggle"; btn.setAttribute("aria-label", "Show all topics");
     btn.addEventListener("click", function () { document.body.classList.toggle("nav-open"); });
     var navlinks = document.querySelector(".nav"); navlinks.insertBefore(btn, navlinks.firstChild);
     A.markNav();

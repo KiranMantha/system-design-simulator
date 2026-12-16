@@ -15,7 +15,6 @@ window.Syslab = window.Syslab || {};
   K.num = function (v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "k" : String(Math.round(v)); };
   K.pct = function (v) { return Math.round(v * 100) + "%"; };
   K.mmss = function (t) { t = Math.floor(t); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-  K.ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
   K.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   // Stable 32-bit string hash (FNV-1a with a final mix).
   K.hash = function (s) {
