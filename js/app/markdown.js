@@ -4,15 +4,16 @@
   var A = S.app, el = A.el;
   var ITEM = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/, FENCE = /^(\s*)```/, HEAD = /^(#{1,4})\s+(.*)$/, RULE = /^\s*(-{3,}|\*{3,})\s*$/, SEP = /^\s*\|?[\s:|-]*-[\s:|-]*$/;
 
-  // `code`, **bold**, *italic*, [text](http link). No _underscore_ italics, so names like trace_id stay as typed.
+  // `code`, **bold**, __bold__, *italic*, _italic_, [text](http link). Underscores only count at word edges, so trace_id stays as typed.
   function inline(node, text) {
-    var re = /`([^`]+)`|\*\*(\S(?:.*?\S)?)\*\*|\*(?=[^\s*])([^*]*[^\s*])\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, m, last = 0;
+    var re = /`([^`]+)`|\*\*(\S(?:.*?\S)?)\*\*|(?<!\w)__(\S(?:.*?\S)?)__(?!\w)|\*(?=[^\s*])([^*]*[^\s*])\*|(?<!\w)_(?=[^\s_])(.*?[^\s_])_(?!\w)|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, m, last = 0;
     var add = function (t) { if (t) node.appendChild(document.createTextNode(t)); };
     while ((m = re.exec(text))) {
       add(text.slice(last, m.index)); last = re.lastIndex;
+      var bold = m[2] || m[3], italic = m[4] || m[5];
       if (m[1]) node.appendChild(el("code", null, m[1]));
-      else if (m[2] || m[3]) { var s = el(m[2] ? "strong" : "em"); inline(s, m[2] || m[3]); node.appendChild(s); }
-      else { var a = el("a", null, m[4]); a.href = m[5]; a.target = "_blank"; a.rel = "noopener noreferrer"; node.appendChild(a); }
+      else if (bold || italic) { var s = el(bold ? "strong" : "em"); inline(s, bold || italic); node.appendChild(s); }
+      else { var a = el("a", null, m[6]); a.href = m[7]; a.target = "_blank"; a.rel = "noopener noreferrer"; node.appendChild(a); }
     }
     add(text.slice(last));
     return node;
