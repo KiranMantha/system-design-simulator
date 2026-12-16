@@ -18,8 +18,7 @@
       card.appendChild(el("span", "tag " + t.level.toLowerCase(), t.level));
       card.appendChild(el("span", "tag", t.min + " min"));
       card.appendChild(el("span", "tag", S.sims[t.key] ? "live sim" : "approximate"));
-      var count = A.notes.filter(function (n) { return n.topic === t.id; }).length;
-      if (count) card.appendChild(el("span", "tag notes", count + (count === 1 ? " note" : " notes")));
+      if (A.notes[t.id]) card.appendChild(el("span", "tag notes", "has note"));
       card.addEventListener("click", function () { A.openTopic(t); });
       card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); A.openTopic(t); } });
       grid.appendChild(card);
@@ -43,24 +42,6 @@
     i = (i + dir + ids.length) % ids.length;
     A.openTopic(A.ALL[i], true);
     toast(A.ALL[i].title);
-  };
-
-  A.renderTopicNotes = function () {
-    if (A.syncEditor) A.syncEditor();
-    var box = $("topicNotes"); box.innerHTML = "";
-    if (!A.currentTopic) { box.appendChild(el("p", "note", "Pick a topic above to see and add its notes.")); return; }
-    var list = A.notesFor(A.currentTopic);
-    if (!list.length) box.appendChild(el("p", "note", "No notes for this topic yet."));
-    list.slice(0, 3).forEach(function (n) {
-      var row = el("div", "tn"), b = el("button", "linkbtn", n.title);
-      b.addEventListener("click", function () { A.editNote(n.id); });
-      row.appendChild(b); box.appendChild(row);
-    });
-    if (list.length > 3) {
-      var all = el("button", "linkbtn", "View all " + list.length + " in My notes");
-      all.addEventListener("click", function () { A.showNotesFor(A.currentTopic); });
-      box.appendChild(all);
-    }
   };
 
   A.togglePause = function () {
