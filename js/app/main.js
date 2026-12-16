@@ -12,11 +12,6 @@
   window.addEventListener("hashchange", A.fromHash);
 
   A.refreshAll();
-  // Show the deep-linked topic, or caching by default (without marking it as "opened").
-  if (!A.fromHash()) {
-    A.openTopic(A.byId("site-caching"), true);
-    A.currentTopic = null;
-    [].forEach.call(document.querySelectorAll(".topic"), function (c) { c.classList.remove("active"); });
-    A.renderTopicNotes();
-  }
+  // Show the deep-linked topic, or caching by default; notes attach to whichever topic is open.
+  if (!A.fromHash()) A.openTopic(A.byId("site-caching"), true);
 })(window.Syslab);

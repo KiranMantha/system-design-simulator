@@ -32,7 +32,6 @@
     S.lab.mount(t.key);
     $("simArea").textContent = t.area + " · " + t.level + " · " + t.min + " min";
     [].forEach.call(document.querySelectorAll(".topic"), function (c) { c.classList.toggle("active", c.dataset.id === t.id); });
-    $("addTopicNote").disabled = false;
     if (A.markNav) A.markNav();
     A.renderTopicNotes();
     try { history.replaceState(null, "", "#topic=" + t.id); } catch (e) { /* sandboxed frame */ }
@@ -47,6 +46,7 @@
   };
 
   A.renderTopicNotes = function () {
+    if (A.syncEditor) A.syncEditor();
     var box = $("topicNotes"); box.innerHTML = "";
     if (!A.currentTopic) { box.appendChild(el("p", "note", "Pick a topic above to see and add its notes.")); return; }
     var list = A.notesFor(A.currentTopic);
@@ -77,7 +77,6 @@
     });
   });
 
-  $("addTopicNote").addEventListener("click", function () { A.openEditor(null, A.currentTopic); });
   $("search").addEventListener("input", A.renderTopics);
   $("level").addEventListener("change", A.renderTopics);
 

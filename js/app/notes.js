@@ -30,10 +30,6 @@
       if (n) filter.appendChild(new Option(t.title + " (" + n + ")", t.id));
     });
     filter.value = prev;
-    var ed = $("edTopic"), prevEd = ed.value;
-    ed.innerHTML = "";
-    topicOptions().forEach(function (t) { ed.appendChild(new Option(t.title, t.id)); });
-    if (prevEd) ed.value = prevEd;
   }
 
   A.renderNotes = function () {
@@ -62,26 +58,30 @@
 
   A.refreshAll = function () { fillSelects(); A.renderNotes(); A.renderTopics(); A.renderTopicNotes(); };
 
-  A.openEditor = function (note, topicId) {
-    editingId = note ? note.id : null;
-    $("edTopic").value = note ? note.topic : (topicId || A.currentTopic || "general");
-    $("edTitle").value = note ? note.title : "";
-    $("edBody").value = note ? note.body : "";
-    $("editorHeading").textContent = note ? "Edit note" : "New note";
-    $("deleteNote").hidden = !note; $("editor").hidden = false;
-    $("edBody").focus(); $("editor").scrollIntoView({ behavior: "smooth", block: "center" });
+  // The form is always visible. A new note attaches to the topic open in the URL; an edited note keeps its own topic.
+  function formTopic() {
+    if (editingId) { var n = A.notes.filter(function (x) { return x.id === editingId; })[0]; if (n) return n.topic; }
+    return A.currentTopic || "general";
+  }
+  A.syncEditor = function () {
+    $("edTopicLabel").textContent = A.topicName(formTopic());
+    $("editorHeading").textContent = editingId ? "Edit note" : "New note";
+    $("deleteNote").hidden = !editingId;
   };
-  function closeEditor() { editingId = null; $("editor").hidden = true; }
-  function editNote(id) { var n = A.notes.filter(function (x) { return x.id === id; })[0]; if (n) A.openEditor(n); }
+  function resetEditor() { editingId = null; $("edTitle").value = ""; $("edBody").value = ""; A.syncEditor(); }
+  function openEditor(note) {
+    editingId = note.id; $("edTitle").value = note.title; $("edBody").value = note.body; A.syncEditor();
+    $("edBody").focus(); $("editor").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function editNote(id) { var n = A.notes.filter(function (x) { return x.id === id; })[0]; if (n) openEditor(n); }
   function deleteNote(id) {
     A.notes = A.notes.filter(function (x) { return x.id !== id; });
-    if (persist()) { if (editingId === id) closeEditor(); A.refreshAll(); toast("Note deleted."); }
+    if (persist()) { if (editingId === id) resetEditor(); A.refreshAll(); toast("Note deleted."); }
   }
   A.editNote = editNote;
   A.showNotesFor = function (topicId) { $("noteFilter").value = topicId; A.renderNotes(); $("notes").scrollIntoView({ behavior: "smooth" }); };
 
-  $("newNote").addEventListener("click", function () { A.openEditor(null, $("noteFilter").value || "general"); });
-  $("cancelNote").addEventListener("click", closeEditor);
+  $("cancelNote").addEventListener("click", resetEditor);
   $("deleteNote").addEventListener("click", function () { if (editingId) deleteNote(editingId); });
   $("saveNote").addEventListener("click", function () {
     var body = $("edBody").value.trim(), title = $("edTitle").value.trim();
@@ -90,30 +90,27 @@
     var now = new Date().toISOString();
     if (editingId) {
       var n = A.notes.filter(function (x) { return x.id === editingId; })[0];
-      if (n) { n.topic = $("edTopic").value; n.title = title; n.body = body; n.updated = now; }
-    } else A.notes.push({ id: newId(), topic: $("edTopic").value, title: title, body: body, updated: now });
+      if (n) { n.title = title; n.body = body; n.updated = now; }
+    } else A.notes.push({ id: newId(), topic: formTopic(), title: title, body: body, updated: now });
     if (persist()) {
       toast("Saved.");
-      var saved = $("edTopic").value;
-      closeEditor(); A.refreshAll(); $("noteFilter").value = saved; A.renderNotes();
+      resetEditor(); A.refreshAll();
     }
   });
   $("noteFilter").addEventListener("change", A.renderNotes);
   $("noteSearch").addEventListener("input", A.renderNotes);
 
-  // ----- Backup: export / import -----
-  var downloadsApi = null;
-  if (window.claude && typeof window.claude.use === "function") {
-    window.claude.use("downloads").then(function (api) { downloadsApi = api; $("exportNotes").hidden = !api; }, function () { $("exportNotes").hidden = true; });
-  }
-  $("exportNotes").hidden = true;
+  // ----- Backup: export / import (menu in the top bar) -----
+  var menu = $("backupMenu");
+  document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.open = false; });
   $("exportNotes").addEventListener("click", function () {
-    if (!downloadsApi) { toast("Export is not available in this view. Open the page in a browser."); return; }
+    menu.open = false;
     var data = JSON.stringify({ app: "syslab", version: 1, exportedAt: new Date().toISOString(), notes: A.notes }, null, 2);
-    downloadsApi.save({ filename: "syslab-notes-" + new Date().toISOString().slice(0, 10) + ".json", data: data })
-      .then(function () { toast("Backup saved (" + A.notes.length + " notes)."); },
-        function (err) { toast(err && err.code === "declined" ? "Backup cancelled." : "Could not save the backup."); });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    a.download = "syslab-notes-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); toast("Backup saved (" + A.notes.length + " notes).");
   });
+  $("importBtn").addEventListener("click", function () { menu.open = false; $("importNotes").click(); });
   $("importNotes").addEventListener("change", function (e) {
     var f = e.target.files[0]; if (!f) return;
     var reader = new FileReader();

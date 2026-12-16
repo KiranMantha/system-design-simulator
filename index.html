@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/lab.css">
 <link rel="stylesheet" href="css/legacy.css">
 <link rel="stylesheet" href="css/sidenav.css">
+<link rel="stylesheet" href="css/notes.css">
 </head>
 <body>
 
@@ -22,6 +23,14 @@
       <a href="#notes">My notes</a>
       <a href="#quiz">Quiz</a>
     </nav>
+    <details class="menu" id="backupMenu">
+      <summary>Notes backup</summary>
+      <div class="menu-list">
+        <button type="button" id="exportNotes">Export notes</button>
+        <button type="button" id="importBtn">Import notes</button>
+      </div>
+    </details>
+    <input type="file" id="importNotes" accept="application/json,.json" hidden>
   </div>
 </header>
 
@@ -50,7 +59,19 @@
       <div class="topic-notes">
         <h3>Notes for this topic</h3>
         <div id="topicNotes"></div>
-        <div class="row"><button class="btn" id="addTopicNote" disabled>Add note to this topic</button></div>
+      </div>
+      <div class="editor" id="editor">
+        <h3 id="editorHeading">New note</h3>
+        <div class="ed-topic">Topic: <strong id="edTopicLabel">General</strong></div>
+        <label for="edTitle">Title (optional)</label>
+        <input type="text" id="edTitle" maxlength="120">
+        <label for="edBody">Note</label>
+        <textarea id="edBody" placeholder="What did you learn? Trade-offs, numbers, things to remember..."></textarea>
+        <div class="row">
+          <button class="btn primary" id="saveNote">Save</button>
+          <button class="btn" id="cancelNote">Cancel</button>
+          <button class="btn danger" id="deleteNote" hidden>Delete</button>
+        </div>
       </div>
       </div>
     </div>
@@ -79,25 +100,10 @@
     <div class="wrap">
       <div class="eyebrow">My notes</div>
       <h2>Notes by topic</h2>
-      <p class="lead">Filter by topic, search your text, or add a note that is not tied to any topic (General).</p>
+      <p class="lead">Filter by topic or search your text. New notes are written in the form under the lab and attach to the topic you have open.</p>
       <div class="toolbar">
         <select id="noteFilter" aria-label="Filter notes by topic"></select>
         <input type="search" id="noteSearch" placeholder="Search my notes" aria-label="Search my notes">
-        <button class="btn primary" id="newNote">New note</button>
-      </div>
-      <div class="card editor" id="editor" hidden>
-        <h3 id="editorHeading">New note</h3>
-        <label for="edTopic">Topic</label>
-        <select id="edTopic"></select>
-        <label for="edTitle">Title (optional)</label>
-        <input type="text" id="edTitle" maxlength="120">
-        <label for="edBody">Note</label>
-        <textarea id="edBody" placeholder="What did you learn? Trade-offs, numbers, things to remember..."></textarea>
-        <div class="row">
-          <button class="btn primary" id="saveNote">Save</button>
-          <button class="btn" id="cancelNote">Cancel</button>
-          <button class="btn danger" id="deleteNote" hidden>Delete</button>
-        </div>
       </div>
       <div class="grid grid-2" id="noteList"></div>
       <p class="empty" id="noteEmpty" hidden>No notes here yet.</p>
@@ -105,13 +111,8 @@
       <div class="storage card">
         <h3>Where your notes are stored</h3>
         <p>Notes are saved in this browser's local storage. They persist across visits and reloads, with no account and no server, and nothing is deleted for inactivity. They do not follow you to another browser or device, and clearing site data removes them.</p>
-        <p>To keep them safe, use <strong>Export</strong> now and then to download a JSON backup, and <strong>Import</strong> it on another device. Store that file in Google Drive, iCloud, or a private repo.</p>
+        <p>To keep them safe, use <strong>Notes backup → Export notes</strong> in the top bar now and then to download a JSON backup, and <strong>Import notes</strong> to load it on another device. Store that file in Google Drive, iCloud, or a private repo.</p>
         <p>Avoid free hosted database tiers for this: many shut down or pause projects after a period of inactivity, which is the problem you are trying to avoid.</p>
-        <div class="row">
-          <button class="btn" id="exportNotes">Export backup</button>
-          <label class="btn" for="importNotes">Import backup</label>
-          <input type="file" id="importNotes" accept="application/json,.json" hidden>
-        </div>
       </div>
     </div>
   </section>
