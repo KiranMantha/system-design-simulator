@@ -7,12 +7,37 @@
     try { var v = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   A.notes = loadNotes();
-  var migrated = false;
-  A.notes.forEach(function (n) { if (A.ID_MAP[n.topic]) { n.topic = A.ID_MAP[n.topic]; migrated = true; } });
+  var API = "/api/notes", syncTimer = null;
+  function migrate(list) {
+    var changed = false;
+    list.forEach(function (n) { if (A.ID_MAP[n.topic]) { n.topic = A.ID_MAP[n.topic]; changed = true; } });
+    return changed;
+  }
+  var migrated = migrate(A.notes);
 
+  // localStorage is the working copy; every change is also pushed to /api/notes (Vercel Blob).
   function persist() {
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(A.notes)); return true; }
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(A.notes)); }
     catch (e) { toast("This browser would not save. Export a backup now."); return false; }
+    clearTimeout(syncTimer); syncTimer = setTimeout(push, 400);
+    return true;
+  }
+  function push() {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(A.notes) })
+      .then(function (r) {
+        if (!r.ok && r.status !== 404) toast("Saved in this browser, but syncing to the server failed.");   // 404 = no API here (local dev)
+      }, function () { toast("Saved in this browser. You look offline, so it will sync on the next save."); });
+  }
+  // On load: use this browser's copy if there is one, otherwise fetch the server copy (first visit or a new device).
+  // shortcut: once a browser has a local copy it never re-reads the server, so edits made on another device show up only after clearing site data or importing; needs per-note merge for real multi-device use.
+  function pull() {
+    if (localStorage.getItem(NOTES_KEY) !== null) return;
+    return fetch(API, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (remote) {
+      if (!Array.isArray(remote) || !remote.length) return;
+      migrate(remote); A.notes = remote;
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(A.notes)); } catch (e) { /* keep the in-memory copy */ }
+      A.refreshAll();
+    }).catch(function () { /* offline or no API: start empty */ });
   }
   if (migrated) persist();
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -99,6 +124,8 @@
   });
   $("noteFilter").addEventListener("change", A.renderNotes);
   $("noteSearch").addEventListener("input", A.renderNotes);
+
+  setTimeout(pull, 0);   // after the rest of the app has loaded
 
   // ----- Backup: export / import (menu in the top bar) -----
   var menu = $("backupMenu");
