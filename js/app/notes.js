@@ -40,22 +40,6 @@
     }).catch(function () { /* offline or no API: start empty */ });
   }
 
-  // Body text with ``` fenced code blocks and "## " headings. Built with textContent only, so note text can never inject HTML.
-  function renderBody(text) {
-    var box = el("div", "note-body"), lines = text.split("\n"), buf = [], code = null;
-    var flush = function () { var t = buf.join("\n").trim(); buf = []; if (t) box.appendChild(el("p", null, t)); };
-    lines.forEach(function (line) {
-      if (/^```/.test(line.trim())) {
-        if (code) { var pre = el("pre"), c = el("code", null, code.join("\n")); pre.appendChild(c); box.appendChild(pre); code = null; }
-        else { flush(); code = []; }
-      } else if (code) code.push(line);
-      else if (/^## /.test(line)) { flush(); box.appendChild(el("h4", null, line.slice(3))); }
-      else buf.push(line);
-    });
-    if (code) { var p2 = el("pre"); p2.appendChild(el("code", null, code.join("\n"))); box.appendChild(p2); }     // unclosed fence: still show it as code
-    flush(); return box;
-  }
-
   A.refreshAll = function () { A.syncEditor(true); };
 
   // Under the lab the note of the topic open in the URL is shown as a preview; Edit swaps it for the textarea.
@@ -67,7 +51,7 @@
     if (!reload && t === shown) return;
     shown = t; $("edBody").value = n ? n.body : "";
     var pv = $("edPreview"); pv.innerHTML = "";
-    pv.appendChild(n ? renderBody(n.body) : el("p", "note", "No note for this topic yet."));
+    pv.appendChild(n ? A.markdown(n.body) : el("p", "note", "No note for this topic yet."));
     $("editNote").textContent = n ? "Edit" : "Add note";
     $("deleteNote").hidden = !n; setEditing(false);                                                // a new topic or a saved change goes back to the preview
   };
