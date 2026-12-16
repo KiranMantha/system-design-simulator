@@ -58,7 +58,7 @@
   .empty { color: var(--muted); padding: 12px 0; }
 
   /* Notes */
-  .editor { margin-bottom: 18px; display: grid; gap: 10px; }
+  .editor { margin-bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .editor textarea { background-color: var(--panel-2); color: var(--text); border: 1px solid var(--line);
     border-radius: 10px; padding: 10px 12px; font: inherit; }
   .editor textarea { min-height: 180px; resize: vertical; }
