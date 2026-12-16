@@ -1,0 +1,156 @@
+/* Styles for the simulation panel. Everything is scoped to #simRoot so it cannot leak into the notes UI. */
+#simRoot {
+  --surface: #0d1b30; --lpanel: #081428; --grid: #13243b; --ink: #f5f9ff; --muted2: #a9bdd5; --line2: #233954;
+  --wire: #60a5fa; --signal: #f2b33d; --ok: #3cc796; --bad: #f2667a; --accent-2: #3b82f6; --link: #7db3ff;
+  --c-dns: #3cc5d3; --c-tcp: #73a0ec; --c-tls: #ac8df2; --c-http: #f2b33d; --c-job: #f07cc4; --r: 14px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  #simRoot {
+    --surface: #ffffff; --lpanel: #f4f7fb; --grid: #e2e8f1; --ink: #13203a; --muted2: #506079; --line2: #cbd5e3;
+    --wire: #2d5ba6; --signal: #b87503; --ok: #13896a; --bad: #c2384c; --accent-2: #2563eb; --link: #2563eb;
+    --c-dns: #0b8494; --c-tcp: #2d5ba6; --c-tls: #7548c0; --c-http: #b87503; --c-job: #b83e8c;
+  }
+}
+/* The canvas palette reads these names; map them onto the scoped values. */
+#simRoot { --panel: var(--lpanel); --muted: var(--muted2); --line: var(--line2); --paper: var(--bg); }
+#simRoot canvas { display: block; width: 100%; background: none; border-radius: 0; height: auto; }
+#simRoot .intro { margin-top: 6px; }
+#simRoot .intro h2 { font-size: clamp(21px, 3vw, 26px); line-height: 1.2; margin: 0; }
+#simRoot .intro p { color: var(--muted); margin: 8px 0 0; max-width: 80ch; font-size: 14px; line-height: 1.75; }
+#simRoot .panel { display: grid; gap: 18px; margin-top: 18px; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); align-items: start; }
+@media (max-width: 900px) { #simRoot .panel { grid-template-columns: 1fr; } }
+#simRoot .col { display: grid; gap: 16px; min-width: 0; }
+#simRoot .stage, #simRoot .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+#simRoot .box { padding: 15px; }
+#simRoot .box h3 { margin: 0 0 10px; font-size: 13.5px; font-weight: 650; }
+#simRoot .is-paused .stage, #simRoot.is-paused .stage { box-shadow: 0 0 0 2px var(--signal); }
+#simRoot .chart { height: 116px; }
+#simRoot .stage > canvas:first-of-type { height: 340px; }
+
+/* Stats strip */
+#simRoot .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); border-top: 1px solid var(--line); margin-bottom: -1px; margin-right: -1px; }
+#simRoot .stat { padding: 10px 12px; box-shadow: inset -1px -1px 0 var(--line); }
+#simRoot .stat b { display: block; font: 650 18px/1.2 var(--font, system-ui); font-variant-numeric: tabular-nums; }
+#simRoot .stat span { font-size: 11.5px; color: var(--muted); }
+#simRoot .stat b.bad, #simRoot td.bad { color: var(--bad); }
+#simRoot .stat b.warn { color: var(--signal); }
+#simRoot .stat b.good, #simRoot td.good { color: var(--ok); }
+
+/* Controls */
+#simRoot .controls { display: grid; gap: 18px; }
+#simRoot .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+#simRoot .ctl-head output { font-variant-numeric: tabular-nums; color: var(--wire); font-weight: 600; white-space: nowrap; }
+#simRoot .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+#simRoot input[type=range] { width: 100%; accent-color: var(--accent-2); margin: 0; height: 28px; }
+#simRoot input[type=range]:disabled { opacity: .4; }
+#simRoot .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 8px; }
+#simRoot .toggle input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; }
+#simRoot .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: transform .15s; }
+#simRoot .toggle input:checked { background: var(--accent-2); }
+#simRoot .toggle input:checked::after { transform: translateX(18px); }
+#simRoot .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+#simRoot .seg button { flex: 1; font: 500 12px/1.25 inherit; font-family: inherit; min-height: 38px; padding: 8px 4px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+#simRoot .seg button:first-child { border-left: 0; }
+#simRoot .seg button[aria-pressed=true] { background: var(--accent-2); color: #fff; }
+#simRoot .seg button:disabled { opacity: .45; cursor: default; }
+#simRoot .seg-wrap { flex-wrap: wrap; }
+#simRoot .seg-wrap button { flex: 1 1 45%; border-top: 1px solid var(--line); margin-top: -1px; }
+#simRoot .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+#simRoot .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 13px/1.1 inherit; font-family: inherit; min-height: 44px; padding: 11px 16px; border-radius: 10px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; flex: 1 1 auto; text-decoration: none; transition: filter .15s; }
+#simRoot .btn:hover { filter: brightness(1.08); }
+#simRoot .btn.ghost { background: transparent; color: var(--link); }
+#simRoot .btn.small { min-height: 34px; padding: 7px 12px; font-size: 12px; flex: none; }
+#simRoot .btn:disabled { opacity: .45; cursor: default; filter: none; }
+#simRoot .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#simRoot .stepper button { width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 18px/1 inherit; cursor: pointer; }
+#simRoot .stepper output { min-width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Legends, tips, feeds */
+#simRoot .tips { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+#simRoot .tips li { margin: 4px 0; } #simRoot .tips b { color: var(--ink); font-weight: 600; }
+#simRoot .events { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+#simRoot .events li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+#simRoot .events li:first-child { border-top: 0; }
+#simRoot .events time { font-variant-numeric: tabular-nums; color: var(--muted); flex: none; }
+#simRoot .events .empty { color: var(--muted); }
+#simRoot .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--line); line-height: 1.8; }
+#simRoot .keys i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+#simRoot .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); padding: 8px 12px 0; }
+#simRoot .chart-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+#simRoot .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+#simRoot .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+#simRoot span.small, #simRoot small { font-size: 12px; color: var(--muted); }
+
+/* Bars, tables and maths blocks used by individual topics */
+#simRoot .wf-track { height: 16px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+#simRoot .wf { display: flex; height: 100%; transition: width .3s; } #simRoot .wf span { display: block; height: 100%; }
+#simRoot .wf-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+#simRoot ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+#simRoot ol.steps li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; transition: opacity .2s; }
+#simRoot ol.steps li:first-child { border-top: 0; }
+#simRoot ol.steps li.step::before { counter-increment: s; content: counter(s); font-size: 11px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+#simRoot ol.steps li.info { grid-template-columns: 1fr; color: var(--muted); font-style: italic; }
+#simRoot ol.steps .lbl { font-weight: 600; } #simRoot ol.steps .lbl i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+#simRoot ol.steps .ms { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
+#simRoot ol.steps .note { grid-column: 2 / 4; color: var(--muted); font-size: 12.5px; }
+#simRoot ol.steps.playing li.step { opacity: .4; } #simRoot ol.steps.playing li.step.done { opacity: 1; }
+#simRoot ol.steps li.now { opacity: 1 !important; background: var(--panel); margin: 0 -15px; padding: 8px 15px; }
+#simRoot .lesson { border-left: 4px solid var(--wire); }
+#simRoot .lesson-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+#simRoot .lesson-n { font-size: 11.5px; font-weight: 650; color: var(--wire); text-transform: uppercase; letter-spacing: .07em; }
+#simRoot .dots { display: flex; gap: 5px; align-items: center; }
+#simRoot .dots button { width: 10px; height: 10px; border-radius: 5px; border: 0; background: var(--line); padding: 0; cursor: pointer; transition: width .2s; }
+#simRoot .dots button.on { background: var(--wire); width: 22px; }
+#simRoot .lesson h3 { font: 650 20px/1.25 inherit; margin: 0 0 6px; } #simRoot .lesson p { margin: 0 0 12px; }
+#simRoot .lesson code, #simRoot .calc code { font-family: var(--mono); font-size: .88em; background: var(--panel); border: 1px solid var(--line); padding: 0 5px; border-radius: 4px; color: var(--ink); }
+#simRoot .lesson-do { background: var(--panel); border: 1px dashed var(--signal); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 14px; }
+#simRoot .lesson-do b { color: var(--signal); }
+#simRoot .pulse { animation: simPulse 1.4s ease-in-out infinite; border-radius: 10px; }
+@keyframes simPulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 55%, transparent); } }
+#simRoot .conf-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; } #simRoot .conf-head h3 { margin: 0; }
+#simRoot .conf { font: 11.5px/1.6 var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 0; margin: 0; overflow-x: auto; color: var(--ink); max-height: 560px; }
+#simRoot .conf .ln { display: block; padding: 0 12px; white-space: pre; min-height: 1.6em; }
+#simRoot .conf .ln.hl { background: color-mix(in srgb, var(--signal) 16%, transparent); box-shadow: inset 3px 0 0 var(--signal); }
+#simRoot .conf .cm { color: var(--muted); }
+#simRoot .bars { display: grid; gap: 7px; font-size: 12.5px; }
+#simRoot .bars .row { display: grid; grid-template-columns: 62px 1fr 42px; gap: 8px; align-items: center; }
+#simRoot .bars .bar, #simRoot .lat .bar { height: 10px; border-radius: 3px; background: var(--panel); overflow: hidden; border: 1px solid var(--line); }
+#simRoot .bars .bar span { display: block; height: 100%; }
+#simRoot .bars b, #simRoot .lat b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+#simRoot .lat { display: grid; gap: 6px; font-size: 12.5px; }
+#simRoot .lat .row { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 60px; gap: 8px; align-items: center; }
+#simRoot .lat .bar { height: 8px; } #simRoot .lat .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--ok), var(--signal), var(--bad)); }
+#simRoot .lookup { padding: 12px 14px; border-top: 1px solid var(--line); }
+#simRoot .lookup label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px; }
+#simRoot .lookup-row { display: flex; gap: 8px; }
+#simRoot .lookup input { flex: 1; min-width: 0; font: 500 15px var(--mono); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); }
+#simRoot .lookup .btn { flex: none; }
+#simRoot .calc { margin-top: 10px; font-size: 13.5px; color: var(--muted); line-height: 1.65; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } #simRoot .calc b { color: var(--ink); }
+#simRoot .cmp-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+#simRoot .quorum-math .qm-eq { font: 700 22px/1.2 inherit; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+#simRoot .quorum-math .qm-eq.good { color: var(--ok); } #simRoot .quorum-math .qm-eq.warn { color: var(--signal); }
+#simRoot .quorum-math p { margin: 0 0 8px; font-size: 13.5px; }
+#simRoot .table-wrap { overflow-x: auto; margin: 0 -4px; }
+#simRoot table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+#simRoot table.cmp th, #simRoot table.cmp td { text-align: right; padding: 8px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
+#simRoot table.cmp thead th { border-top: 0; color: var(--muted); font-weight: 600; vertical-align: bottom; font-size: 11.5px; }
+#simRoot table.cmp th[scope=row], #simRoot table.cmp thead th:first-child { text-align: left; }
+#simRoot table.cmp small { font-weight: 400; }
+#simRoot ol.formula { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.7; color: var(--muted); font-variant-numeric: tabular-nums; }
+#simRoot ol.formula li { margin: 5px 0; padding-left: 4px; } #simRoot ol.formula b { color: var(--ink); }
+#simRoot .ev-legend { margin: 6px 2px 0; } #simRoot .ev-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ffd447; vertical-align: middle; }
+#simRoot .ev-cost { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+#simRoot .ev-cost th, #simRoot .ev-cost td { text-align: left; padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+#simRoot .ev-cost thead th { border-top: 0; color: var(--muted); font-weight: 600; } #simRoot .ev-cost tr.muted { color: var(--muted); }
+#simRoot .ev-hit { color: var(--ok); font-weight: 700; } #simRoot .ev-miss { color: var(--signal); font-weight: 700; } #simRoot .ev-req { margin: 8px 0 2px; }
+
+/* In short and per-topic quiz */
+#simRoot .in-short { margin-top: 16px; }
+#simRoot .in-short ul { margin: 0; padding-left: 18px; } #simRoot .in-short li { font-size: 14px; line-height: 1.65; color: var(--ink); max-width: 90ch; margin: 6px 0; }
+#simRoot .in-short li:last-child { padding: 8px 12px; border-left: 3px solid var(--signal); background: var(--panel); border-radius: 0 8px 8px 0; list-style: none; margin-left: -18px; }
+#simRoot .topic-quiz { margin-top: 16px; }
+#simRoot .tq { margin-bottom: 14px; } #simRoot .tq p { font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+#simRoot .tq-o { display: block; width: 100%; text-align: left; margin: 6px 0; flex: none; }
+#simRoot .tq-o.right { border-color: var(--ok); color: var(--ok); } #simRoot .tq-o.wrong { border-color: var(--bad); color: var(--bad); }
+#simRoot .tq-why { font-size: 13px; color: var(--muted); margin-top: 6px; }

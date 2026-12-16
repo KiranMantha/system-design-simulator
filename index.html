@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Syslab: System Design Notes</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/legacy.css">
+<link rel="stylesheet" href="css/sidenav.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">Sys<span>lab</span> <span style="color:var(--muted);font-weight:400">personal</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#simulator">Lab</a>
+      <a href="#topics">Topics</a>
+      <a href="#notes">My notes</a>
+      <a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="eyebrow">System design lab</div>
+      <h1>Run it, then write down what you learned.</h1>
+      <p class="lead">Simulate a system, read the topic notes, and save your own notes against any topic. Filter them later from My notes.</p>
+    </div>
+  </section>
+
+  <section id="simulator">
+    <div class="wrap">
+      <div class="simhead">
+        <div class="eyebrow" id="simArea">The lab</div>
+        <div class="simtools">
+          <span class="liveb"><i></i><b id="live">LIVE</b></span>
+          <button class="btn sm" id="pause" title="Pause" aria-label="Pause or resume">❚❚</button>
+          <span class="spd" role="group" aria-label="Simulation speed"><button data-speed="0.5">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button></span>
+        </div>
+      </div>
+      <div id="simRoot"></div>
+      <p class="note" id="explain"></p>
+      <div class="card" style="margin-top:18px">
+      <div class="topic-notes">
+        <h3>Notes for this topic</h3>
+        <div id="topicNotes"></div>
+        <div class="row"><button class="btn" id="addTopicNote" disabled>Add note to this topic</button></div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="topics">
+    <div class="wrap">
+      <div class="eyebrow">Topics</div>
+      <h2>Topic experiments</h2>
+      <p class="lead">Click a topic to load its scenario into the lab. Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> to search, and <span class="kbd">[</span> / <span class="kbd">]</span> to step through live topics.</p>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search topics" aria-label="Search topics">
+        <select id="level" aria-label="Filter by difficulty">
+          <option value="">All levels</option>
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+      </div>
+      <div class="grid grid-3" id="topicGrid"></div>
+      <p class="empty" id="topicEmpty" hidden>No topics match that search.</p>
+    </div>
+  </section>
+
+  <section id="notes">
+    <div class="wrap">
+      <div class="eyebrow">My notes</div>
+      <h2>Notes by topic</h2>
+      <p class="lead">Filter by topic, search your text, or add a note that is not tied to any topic (General).</p>
+      <div class="toolbar">
+        <select id="noteFilter" aria-label="Filter notes by topic"></select>
+        <input type="search" id="noteSearch" placeholder="Search my notes" aria-label="Search my notes">
+        <button class="btn primary" id="newNote">New note</button>
+      </div>
+      <div class="card editor" id="editor" hidden>
+        <h3 id="editorHeading">New note</h3>
+        <label for="edTopic">Topic</label>
+        <select id="edTopic"></select>
+        <label for="edTitle">Title (optional)</label>
+        <input type="text" id="edTitle" maxlength="120">
+        <label for="edBody">Note</label>
+        <textarea id="edBody" placeholder="What did you learn? Trade-offs, numbers, things to remember..."></textarea>
+        <div class="row">
+          <button class="btn primary" id="saveNote">Save</button>
+          <button class="btn" id="cancelNote">Cancel</button>
+          <button class="btn danger" id="deleteNote" hidden>Delete</button>
+        </div>
+      </div>
+      <div class="grid grid-2" id="noteList"></div>
+      <p class="empty" id="noteEmpty" hidden>No notes here yet.</p>
+
+      <div class="storage card">
+        <h3>Where your notes are stored</h3>
+        <p>Notes are saved in this browser's local storage. They persist across visits and reloads, with no account and no server, and nothing is deleted for inactivity. They do not follow you to another browser or device, and clearing site data removes them.</p>
+        <p>To keep them safe, use <strong>Export</strong> now and then to download a JSON backup, and <strong>Import</strong> it on another device. Store that file in Google Drive, iCloud, or a private repo.</p>
+        <p>Avoid free hosted database tiers for this: many shut down or pause projects after a period of inactivity, which is the problem you are trying to avoid.</p>
+        <div class="row">
+          <button class="btn" id="exportNotes">Export backup</button>
+          <label class="btn" for="importNotes">Import backup</label>
+          <input type="file" id="importNotes" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="wrap">
+      <div class="eyebrow">Check yourself</div>
+      <h2>Quick quiz</h2>
+      <p class="lead">Answer each question, then read the explanation.</p>
+      <div class="card" style="max-width:720px" id="quizBox"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Simulations are simplified models. Use them to build intuition, not to size production systems.</div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+
+<!-- Data -->
+<script src="js/data/topics.js"></script>
+<script src="js/data/insights.js"></script>
+<script src="js/data/quizzes.js"></script>
+<!-- Core: helpers, drawing, UI binders, lab runtime -->
+<script src="js/core/util.js"></script>
+<script src="js/core/draw.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/lab.js"></script>
+<!-- Simulation markup (generated) and logic, one file per topic group -->
+<!--SIMS-->
+<script src="js/sims/markup/ai.js"></script>
+<script src="js/sims/markup/apis.js"></script>
+<script src="js/sims/markup/async.js"></script>
+<script src="js/sims/markup/dataplat.js"></script>
+<script src="js/sims/markup/dbint.js"></script>
+<script src="js/sims/markup/designs.js"></script>
+<script src="js/sims/markup/devops.js"></script>
+<script src="js/sims/markup/edge.js"></script>
+<script src="js/sims/markup/foundations.js"></script>
+<script src="js/sims/markup/observability.js"></script>
+<script src="js/sims/markup/patterns.js"></script>
+<script src="js/sims/markup/payments.js"></script>
+<script src="js/sims/markup/scale.js"></script>
+<script src="js/sims/markup/security.js"></script>
+<script src="js/sims/markup/testing.js"></script>
+<script src="js/sims/legacy.js"></script>
+<script src="js/sims/ai.js"></script>
+<script src="js/sims/ai2.js"></script>
+<script src="js/sims/ai3.js"></script>
+<script src="js/sims/apis.js"></script>
+<script src="js/sims/async.js"></script>
+<script src="js/sims/async2.js"></script>
+<script src="js/sims/consensus.js"></script>
+<script src="js/sims/dataflow.js"></script>
+<script src="js/sims/dbchoice.js"></script>
+<script src="js/sims/dbinternals.js"></script>
+<script src="js/sims/designs.js"></script>
+<script src="js/sims/designs2.js"></script>
+<script src="js/sims/designs3.js"></script>
+<script src="js/sims/designs4.js"></script>
+<script src="js/sims/devops.js"></script>
+<script src="js/sims/edge.js"></script>
+<script src="js/sims/eviction.js"></script>
+<script src="js/sims/foundations.js"></script>
+<script src="js/sims/gateway.js"></script>
+<script src="js/sims/geo.js"></script>
+<script src="js/sims/observability.js"></script>
+<script src="js/sims/overview.js"></script>
+<script src="js/sims/patterns.js"></script>
+<script src="js/sims/payments.js"></script>
+<script src="js/sims/payments2.js"></script>
+<script src="js/sims/replication.js"></script>
+<script src="js/sims/scale.js"></script>
+<script src="js/sims/scale2.js"></script>
+<script src="js/sims/search_locks.js"></script>
+<script src="js/sims/security.js"></script>
+<script src="js/sims/sharding.js"></script>
+<script src="js/sims/storage_social.js"></script>
+<script src="js/sims/streaming.js"></script>
+<script src="js/sims/testing.js"></script>
+<script src="js/sims/video.js"></script>
+<!--/SIMS-->
+<!-- App -->
+<script src="js/app/common.js"></script>
+<script src="js/app/notes.js"></script>
+<script src="js/app/topics.js"></script>
+<script src="js/app/quiz.js"></script>
+<script src="js/app/sidenav.js"></script>
+<script src="js/app/main.js"></script>
+</body>
+</html>

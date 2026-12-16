@@ -1,0 +1,7 @@
+{
+  "name": "system-design-simulator",
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}
